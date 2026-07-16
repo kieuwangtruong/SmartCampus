@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART CAMPUS — TRUNG TÂM B6</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* ═══════════════════════════════════════════
+           DESIGN SYSTEM & CSS VARIABLES
+        ═══════════════════════════════════════════ */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-card: #ffffff;
+            --border-subtle: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            
+            --accent-blue: #3b82f6;
+            --accent-emerald: #10b981;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-2xl: 24px;
+            --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        /* Reset & Base */
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            transition: var(--transition-base);
+            overflow-x: hidden;
+        }
+
+        /* ═══════════════════════════════════════════
+           SIDEBAR STYLING (LEFT COLUMN)
+        ═══════════════════════════════════════════ */
+        .sidebar {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-subtle);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            backdrop-filter: blur(20px);
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .sidebar-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 24px;
+        }
+        .brand-title {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-subtitle {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* System Status Node */
+        .system-status {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            border-radius: var(--radius-lg);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-emerald);
+            position: relative;
+        }
+        .status-dot.pulsing::after {
+            content: '';
+            position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: inherit;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+        .status-info { display: flex; flex-direction: column; }
+        .status-title { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+        .status-desc { font-size: 10px; color: var(--text-secondary); }
+
+        /* Sidebar Buttons */
+        .sidebar-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .btn-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border-radius: var(--radius-lg);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border-medium);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            transition: var(--transition-base);
+            width: 100%;
+        }
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--text-secondary);
+        }
+        .btn-action.btn-evac {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);
+        }
+        .btn-action.btn-evac:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+        }
+        .btn-action.btn-evac:active { transform: translateY(0); }
+
+        /* Service Checklist */
+        .service-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            margin-top: 10px;
+            overflow-y: auto;
+        }
+        .service-list-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .service-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        .service-lbl { color: var(--text-secondary); font-weight: 500; }
+        .service-val {
+            font-weight: 700;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .service-val.online { color: var(--accent-emerald); background: rgba(16, 185, 129, 0.1); }
+        .service-val.offline { color: var(--accent-red); background: rgba(239, 68, 68, 0.1); }
+
+        .sidebar-footer {
+            font-size: 10px;
+            color: var(--text-muted);
+            line-height: 1.4;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+
+        /* ═══════════════════════════════════════════
+           MAIN PANEL (RIGHT COLUMN)
+        ═══════════════════════════════════════════ */
+        .main-panel {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Stats Cards Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            transition: var(--transition-base);
+        }
+        .stat-card:hover {
+            border-color: var(--border-medium);
+            transform: translateY(-2px);
+        }
+        .stat-info { display: flex; flex-direction: column; gap: 4px; }
+        .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-val { font-size: 32px; font-weight: 800; font-family: var(--font-mono); }
+        .stat-icon {
+            width: 48px; height: 48px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+
+        /* Card color schemes */
+        .stat-card.blue { --theme: var(--accent-blue); }
+        .stat-card.emerald { --theme: var(--accent-emerald); }
+        .stat-card.amber { --theme: var(--accent-amber); }
+        .stat-card.red { --theme: var(--accent-red); }
+        
+        .stat-card { border-left: 4px solid var(--theme); }
+        .stat-val { color: var(--theme); }
+        .stat-icon { background: rgba(from var(--theme) r g b / 0.1); color: var(--theme); }
+
+        /* Dashboard Core Grid */
+        .dashboard-body {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 992px) { .dashboard-body { grid-template-columns: 1fr; } }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-title {
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-title i { font-size: 16px; color: var(--accent-blue); }
+        .card-body { padding: 24px; }
+
+        /* ═══════════════════════════════════════════
+           LUỒNG SỰ KIỆN TRỰC TIẾP (LIVE STREAM)
+        ═══════════════════════════════════════════ */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .btn-filter {
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-secondary);
+            transition: var(--transition-base);
+        }
+        .btn-filter:hover { background: rgba(255, 255, 255, 0.06); }
+        .btn-filter.active {
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            color: white;
+            border: none;
+        }
+        .select-filter {
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .event-stream {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .event-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            transition: var(--transition-base);
+            animation: eventFadeIn 0.3s ease-out;
+        }
+        .event-item:hover {
+            border-color: var(--border-medium);
+            background: rgba(0, 0, 0, 0.03);
+        }
+        @keyframes eventFadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .event-left { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .event-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .event-time { color: var(--text-muted); font-family: var(--font-mono); }
+        .event-source { color: var(--accent-blue); font-weight: 700; }
+        .event-badge {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        
+        /* Status Badges */
+        .event-badge.success, .event-badge.allow { color: #34d399; background: rgba(16, 185, 129, 0.1); }
+        .event-badge.warning { color: #fbbf24; background: rgba(245, 158, 11, 0.1); }
+        .event-badge.deny, .event-badge.critical { color: #f87171; background: rgba(239, 68, 68, 0.1); }
+        
+        .event-msg { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+        
+        .btn-json {
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            transition: var(--transition-base);
+            flex-shrink: 0;
+        }
+        .btn-json:hover {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        /* ═══════════════════════════════════════════
+           CAMERA FEED & FORM
+         ═══════════════════════════════════════════ */
+        .camera-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            background: #000;
+            aspect-ratio: 16/9;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+        }
+        .camera-feed {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+            transition: var(--transition-base);
+        }
+        .camera-overlay {
+            position: absolute; top: 12px; left: 16px;
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #34d399;
+            border: 1px solid rgba(16,185,129,0.2);
+        }
+        .camera-overlay-dot {
+            width: 6px; height: 6px;
+            background: var(--accent-emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--accent-emerald);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Form Controls */
+        .form-card { margin-top: 24px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+        .form-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; }
+        .form-input, .form-select {
+            padding: 10px 14px;
+            font-size: 12px;
+            border-radius: 8px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            transition: var(--transition-base);
+            width: 100%;
+        }
+        .form-input:focus, .form-select:focus { border-color: var(--accent-blue); background: var(--bg-card); }
+        .form-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+        .btn-submit {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 12px; font-size: 13px; font-weight: 800;
+            border-radius: 8px; border: none; cursor: pointer;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo, #6366f1));
+            color: white; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+            transition: var(--transition-base);
+            margin-top: 10px;
+        }
+        .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-submit:active { transform: translateY(0); }
+
+        /* ═══════════════════════════════════════════
+           MODAL DIALOG (JSON VIEWER)
+         ═══════════════════════════════════════════ */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; visibility: hidden;
+            transition: var(--transition-base);
+        }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: var(--bg-card); border: 1px solid var(--border-medium);
+            border-radius: var(--radius-xl); padding: 24px;
+            max-width: 600px; width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            transform: scale(0.95) translateY(10px);
+            transition: var(--transition-base);
+            backdrop-filter: blur(20px);
+        }
+        .modal-overlay.open .modal-content { transform: scale(1) translateY(0); }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 16px;
+        }
+        .modal-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .modal-close {
+            background: rgba(0,0,0,0.05); border: 1px solid var(--border-subtle);
+            color: var(--text-secondary); cursor: pointer; border-radius: 6px;
+            width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+        }
+        .modal-close:hover { background: rgba(0,0,0,0.1); color: var(--text-primary); }
+        
+        .json-pre {
+            font-family: var(--font-mono); font-size: 11px;
+            color: #10b981; background: rgba(6, 8, 15, 0.95);
+            padding: 16px; border-radius: var(--radius-lg);
+            max-height: 380px; overflow-y: auto;
+            border: 1px solid var(--border-subtle); line-height: 1.6;
+            white-space: pre-wrap; word-break: break-all;
+        }
+
+        /* Toast Container */
+        .toast-container {
+            position: fixed; top: 24px; right: 24px; z-index: 200;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 14px 18px; border-radius: var(--radius-lg);
+            background: var(--bg-card); border: 1px solid var(--border-medium);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            min-width: 320px; max-width: 440px;
+            backdrop-filter: blur(16px);
+            animation: toastIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(30px) scale(0.95); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .toast-icon.success { color: var(--accent-emerald); }
+        .toast-icon.error { color: var(--accent-red); }
+        .toast-icon.info { color: var(--accent-blue); }
+        .toast-body { flex: 1; }
+        .toast-title { font-size: 12px; font-weight: 800; color: var(--text-primary); }
+        .toast-message { font-size: 11px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4; }
+        
+        .empty-stream {
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 12px;
+            padding: 40px 0;
+        }
+        
+        .empty-stream {
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 12px;
+            padding: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══ LEFT SIDEBAR ═══ -->
+    <aside class="sidebar">
+        <div>
+            <!-- Brand -->
+            <div class="sidebar-brand">
+                <span class="brand-title">Smart Campus</span>
+                <span class="brand-subtitle">Trung tâm B6</span>
+            </div>
+
+            <!-- System Node -->
+            <div class="system-status">
+                <span class="status-dot pulsing"></span>
+                <div class="status-info">
+                    <span class="status-title">Hệ Thống Hoạt Động</span>
+                    <span class="status-desc">Lỗi Nghiệp Vụ Sẵn Sàng</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="sidebar-actions">
+                <button class="btn-action" id="btnThemeToggle" onclick="toggleDarkMode()">
+                    <i data-lucide="moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+                <button class="btn-action btn-evac" onclick="triggerEvacuation()">
+                    <i data-lucide="flame"></i>
+                    <span>SƠ TÁN</span>
+                </button>
+            </div>
+
+            <!-- Inter-group checklist -->
+            <div class="service-list-title">Trạng Thái Dịch Vụ</div>
+            <div class="service-list">
+                <div class="service-item">
+                    <span class="service-lbl">B1 Cảm Biến IoT</span>
+                    <span class="service-val offline" id="chk-nhom1">LAN OK</span>
+                </div>
+                <div class="service-item">
+                    <span class="service-lbl">B2 Camera Stream</span>
+                    <span class="service-val offline" id="chk-nhom2">LAN OK</span>
+                </div>
+                <div class="service-item">
+                    <span class="service-lbl">B3 Cổng Kiểm Soát</span>
+                    <span class="service-val offline" id="chk-nhom3">LAN OK</span>
+                </div>
+                <div class="service-item">
+                    <span class="service-lbl">B4 AI Vision</span>
+                    <span class="service-val offline" id="chk-nhom4">LAN OK</span>
+                </div>
+                <div class="service-item">
+                    <span class="service-lbl">B5 Analytics</span>
+                    <span class="service-val offline" id="chk-nhom5">LAN OK</span>
+                </div>
+                <div class="service-item">
+                    <span class="service-lbl">B7 Báo Động</span>
+                    <span class="service-val offline" id="chk-nhom7">LAN OK</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <p>© Đề tài 6 · Nhóm 12</p>
+            <p style="margin-top: 4px; opacity: 0.7;">Powered by FastAPI & HiveMQ</p>
+        </div>
+    </aside>
+
+    <!-- ═══ MAIN PANEL ═══ -->
+    <main class="main-panel">
+        
+        <!-- Stats cards -->
+        <section class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-info">
+                    <span class="stat-lbl">Tổng Xử Lý</span>
+                    <span class="stat-val" id="stat-total">0</span>
+                </div>
+                <div class="stat-icon"><i data-lucide="cpu"></i></div>
+            </div>
+            <div class="stat-card emerald">
+                <div class="stat-info">
+                    <span class="stat-lbl">Dịch Vụ Chạy</span>
+                    <span class="stat-val" id="stat-services">6/6</span>
+                </div>
+                <div class="stat-icon"><i data-lucide="server"></i></div>
+            </div>
+            <div class="stat-card amber">
+                <div class="stat-info">
+                    <span class="stat-lbl">Đã Chặn (Spam/Lạ)</span>
+                    <span class="stat-val" id="stat-blocked">0</span>
+                </div>
+                <div class="stat-icon"><i data-lucide="shield-alert"></i></div>
+            </div>
+            <div class="stat-card red">
+                <div class="stat-info">
+                    <span class="stat-lbl">Khẩn Cấp (Cháy)</span>
+                    <span class="stat-val" id="stat-fire">0</span>
+                </div>
+                <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+            </div>
+        </section>
+
+        <!-- Main Body -->
+        <section class="dashboard-body">
+            
+            <!-- Left Side: Live logs stream -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i data-lucide="activity"></i>
+                        Luồng Sự Kiện Trực Tiếp
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Filters bar -->
+                    <div class="filter-bar">
+                        <button class="btn-filter" id="btnFilterFire" onclick="toggleFireFilter()">🔥 Lịch sử Báo Cháy</button>
+                        
+                        <select class="select-filter" id="gateSelect" onchange="fetchEvents()">
+                            <option value="all">Tất cả Cổng</option>
+                            <option value="GATE-01">Cổng GATE-01</option>
+                            <option value="GATE-02">Cổng GATE-02</option>
+                        </select>
+                        
+                        <select class="select-filter" id="typeSelect" onchange="fetchEvents()">
+                            <option value="all">Tất cả Sự Kiện</option>
+                            <option value="error">Chỉ xem Lỗi/Cảnh báo</option>
+                        </select>
+                    </div>
+
+                    <!-- Events list -->
+                    <div class="event-stream" id="eventLogsContainer">
+                        <div class="empty-stream">Đang tải luồng sự kiện...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Camera and form -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+                
+                <!-- Live Camera Card -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="camera"></i>
+                            Giám Sát Camera Cổng
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="camera-wrapper">
+                            <div class="camera-overlay">
+                                <span class="camera-overlay-dot"></span>
+                                <span>LIVE</span>
+                            </div>
+                            <img src="https://camera.labaiotdnu.app/video?key=matkhau_cua_ban" alt="Live Camera" class="camera-feed" onerror="this.src='https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=640&auto=format&fit=crop&q=60';">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Card -->
+                <div class="glass-card form-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="key-round"></i>
+                            Kiểm Tra Quyền Vào (Form B6)
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form id="checkForm" onsubmit="event.preventDefault(); submitAccessCheck();">
+                            <div class="form-group">
+                                <label class="form-label" for="cardId">Mã Thẻ (cardId)</label>
+                                <select id="cardId" class="form-select" required>
+                                    <option value="RFID-2026-001">RFID-2026-001 — Nguyễn Đình Minh Hiếu (EMPLOYEE - ACTIVE)</option>
+                                    <option value="RFID-2026-002">RFID-2026-002 — Nguyễn Công Hiệp (EMPLOYEE - ACTIVE)</option>
+                                    <option value="RFID-2026-003">RFID-2026-003 — Bùi Thế Đạt (STUDENT - EXPIRED)</option>
+                                    <option value="RFID-2026-004">RFID-2026-004 — Khách Vãng Lai (VISITOR - BLOCKED)</option>
+                                    <option value="RFID-2026-005">RFID-2026-005 — Sinh Viên VIP (VIP - ACTIVE)</option>
+                                    <option value="RFID-UNKNOWN-999">RFID-UNKNOWN-999 — Thẻ Lạ Không Tồn Tại</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="gateId">Mã Cổng (gateId)</label>
+                                    <input type="text" id="gateId" class="form-input" value="GATE-01" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="direction">Hướng đi</label>
+                                    <select id="direction" class="form-select">
+                                        <option value="IN">Vào (IN)</option>
+                                        <option value="OUT">Ra (OUT)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="authToken">Bearer Token</label>
+                                <input type="text" id="authToken" class="form-input" value="lab-token" required>
+                            </div>
+                            <button type="submit" class="btn-submit" id="btnSubmit">
+                                <i data-lucide="play"></i>
+                                GỬI YÊU CẦU KIỂM TRA
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══ MODAL POPUP (JSON VIEWER) ═══ -->
+    <div class="modal-overlay" id="jsonModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i data-lucide="braces" style="color: var(--accent-blue);"></i>
+                    Chi Tiết Phản Hồi JSON
+                </h3>
+                <button class="modal-close" onclick="closeJsonModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <pre class="json-pre" id="jsonModalViewer"></pre>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ═══ JAVASCRIPT LOGIC ═══ -->
+    <script>
+        // Init Lucide
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            fetchStats();
+            fetchEvents();
+            checkPartnersHealth();
+            
+            // Loop updates every 5s
+            setInterval(() => {
+                fetchStats();
+                fetchEvents();
+                checkPartnersHealth();
+            }, 5000);
+        });
+
+        // Local State
+        let isFireFilterActive = false;
+
+        // Toasts
+        function showToast(type, title, message) {
+            const container = document.getElementById('toastContainer');
+            const icons = {
+                success: '<i data-lucide="check-circle"></i>',
+                error: '<i data-lucide="alert-octagon"></i>',
+                info: '<i data-lucide="info"></i>'
+            };
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+                <div class="toast-icon ${type}">${icons[type]}</div>
+                <div class="toast-body">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons({ nodes: [toast] });
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Evacuation signal
+        async function triggerEvacuation() {
+            if (!confirm('BẠN CÓ CHẮC CHẮN MUỐN KÍCH HOẠT CHẾ ĐỘ SƠ TÁN KHẨN CẤP KHÔNG?')) return;
+            try {
+                const res = await fetch('/api/dashboard/evacuate', { method: 'POST' });
+                if (res.ok) {
+                    showToast('error', 'SƠ TÁN KHẨN CẤP', 'Đã kích hoạt hệ thống báo động & mở tự động cổng!');
+                    fetchEvents();
+                    fetchStats();
+                } else {
+                    showToast('error', 'Lỗi', 'Không thể kích hoạt tín hiệu sơ tán.');
+                }
+            } catch(e) {
+                console.error(e);
+                showToast('error', 'Lỗi kết nối', 'Không thể gửi tín hiệu sơ tán.');
+            }
+        }
+
+        // Toggle Fire Alarm filter
+        function toggleFireFilter() {
+            isFireFilterActive = !isFireFilterActive;
+            const btn = document.getElementById('btnFilterFire');
+            btn.classList.toggle('active', isFireFilterActive);
+            fetchEvents();
+        }
+
+        // Fetch Stats
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/dashboard/stats');
+                if (!res.ok) return;
+                const data = await res.json();
+                
+                document.getElementById('stat-total').textContent = data.total_processed;
+                document.getElementById('stat-services').textContent = `${data.active_services}/6`;
+                document.getElementById('stat-blocked').textContent = data.blocked_count;
+                document.getElementById('stat-fire').textContent = data.fire_count;
+            } catch(e) { console.error('Lỗi lấy thống kê:', e); }
+        }
+
+        // Fetch events
+        async function fetchEvents() {
+            const gate = document.getElementById('gateSelect').value;
+            const type = document.getElementById('typeSelect').value;
+            let url = `/api/dashboard/events?limit=30&gate_id=${gate}`;
+            
+            if (isFireFilterActive) {
+                url += `&event_type=fire`;
+            } else if (type === 'error') {
+                url += `&event_type=error`;
+            }
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const events = await res.json();
+                const container = document.getElementById('eventLogsContainer');
+                container.innerHTML = '';
+
+                if (events.length === 0) {
+                    container.innerHTML = '<div class="empty-stream">Không tìm thấy sự kiện nào phù hợp.</div>';
+                    return;
+                }
+
+                events.forEach(e => {
+                    const timeStr = new Date(e.timestamp).toLocaleTimeString('vi-VN') + ' ' + new Date(e.timestamp).toLocaleDateString('vi-VN');
+                    const div = document.createElement('div');
+                    div.className = 'event-item';
+                    
+                    let statusClass = 'info';
+                    if (e.status === 'ALLOW' || e.status === 'online') statusClass = 'success';
+                    if (e.status === 'DENY' || e.status === 'CRITICAL') statusClass = 'critical';
+                    if (e.status === 'WARNING') statusClass = 'warning';
+
+                    div.innerHTML = `
+                        <div class="event-left">
+                            <div class="event-meta">
+                                <span class="event-time">${timeStr}</span>
+                                <span class="event-source">[${e.source}]</span>
+                                <span class="event-badge ${statusClass}">${e.status}</span>
+                            </div>
+                            <div class="event-msg">${e.message}</div>
+                        </div>
+                        <button class="btn-json" onclick='showJsonModal(${JSON.stringify(e.raw)})'>Xem JSON</button>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch(e) { console.error('Lỗi lấy sự kiện:', e); }
+        }
+
+        // Partner Health Check
+        async function checkPartnersHealth() {
+            const chkIds = {
+                "Nhom 1 (IoT Ingestion)": "chk-nhom1",
+                "Nhom 2 (Camera Stream)": "chk-nhom2",
+                "Nhom 3 (Access Gate)": "chk-nhom3",
+                "Nhom 4 (AI Vision)": "chk-nhom4",
+                "Nhom 5 (Analytics)": "chk-nhom5",
+                "Nhom 7 (Notification)": "chk-nhom7"
+            };
+
+            try {
+                const res = await fetch('/api/health/partners');
+                if (!res.ok) return;
+                const health = await res.json();
+
+                for (const [name, result] of Object.entries(health)) {
+                    const el = document.getElementById(chkIds[name]);
+                    if (!el) continue;
+                    
+                    if (result.status === 'online') {
+                        el.className = 'service-val online';
+                        el.textContent = 'ONLINE';
+                    } else {
+                        el.className = 'service-val offline';
+                        el.textContent = 'OFFLINE';
+                    }
+                }
+            } catch(e) { console.error('Lỗi kiểm tra sức khỏe:', e); }
+        }
+
+        // Submit manual check access form
+        async function submitAccessCheck() {
+            const btn = document.getElementById('btnSubmit');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span style="display:inline-block;animation:spin 1s linear infinite;">↻</span> Đang xử lý...';
+
+            const cardId = document.getElementById('cardId').value;
+            const gateId = document.getElementById('gateId').value;
+            const direction = document.getElementById('direction').value;
+            const token = document.getElementById('authToken').value;
+            const timestamp = new Date().toISOString();
+
+            try {
+                const res = await fetch('/access/check', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ cardId, gateId, direction, timestamp })
+                });
+
+                const data = await res.json();
+                
+                if (res.status === 200) {
+                    const isAllow = data.decision === 'ALLOW';
+                    showToast(isAllow ? 'success' : 'error', isAllow ? 'Cho phép truy cập' : 'Từ chối truy cập', `Thẻ: ${data.cardId} · Cổng: ${data.gateId}`);
+                } else {
+                    showToast('error', `Lỗi ${res.status}`, data.detail || 'Yêu cầu không hợp lệ.');
+                }
+                
+                fetchEvents();
+                fetchStats();
+            } catch(err) {
+                console.error(err);
+                showToast('error', 'Lỗi kết nối', 'Không thể gửi yêu cầu kiểm tra.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+
+        // Modal Handlers
+        function showJsonModal(rawPayload) {
+            document.getElementById('jsonModalViewer').textContent = JSON.stringify(rawPayload, null, 2);
+            document.getElementById('jsonModal').classList.add('open');
+        }
+        function closeJsonModal() {
+            document.getElementById('jsonModal').classList.remove('open');
+        }
+        document.getElementById('jsonModal').addEventListener('click', function(e) {
+            if (e.target === this) closeJsonModal();
+        });
+    </script>
+</body>
+</html>

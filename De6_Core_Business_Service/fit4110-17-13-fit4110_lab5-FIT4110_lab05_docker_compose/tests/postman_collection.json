@@ -1,0 +1,196 @@
+{
+	"info": {
+		"_postman_id": "c869e5d4-4822-481b-8395-e219fb0fa4b1",
+		"name": "Smart Campus - Core Business API Tests (De6)",
+		"description": "Integration testing collection for Core Business Service (De6)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://{{host}}:{{port}}/health",
+					"protocol": "http",
+					"host": [
+						"{{host}}"
+					],
+					"port": "{{port}}",
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Access Check - ALLOW (Valid Card)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"cardId\": \"RFID-2026-001\",\n    \"gateId\": \"GATE-01\",\n    \"direction\": \"IN\",\n    \"timestamp\": \"2026-06-19T09:00:00Z\"\n}"
+				},
+				"url": {
+					"raw": "http://{{host}}:{{port}}/access/check",
+					"protocol": "http",
+					"host": [
+						"{{host}}"
+					],
+					"port": "{{port}}",
+					"path": [
+						"access",
+						"check"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Access Check - DENY (Blocked Card)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"cardId\": \"RFID-2026-004\",\n    \"gateId\": \"GATE-01\",\n    \"direction\": \"IN\",\n    \"timestamp\": \"2026-06-19T09:00:00Z\"\n}"
+				},
+				"url": {
+					"raw": "http://{{host}}:{{port}}/access/check",
+					"protocol": "http",
+					"host": [
+						"{{host}}"
+					],
+					"port": "{{port}}",
+					"path": [
+						"access",
+						"check"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Access Check - Unauthorized",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"cardId\": \"RFID-2026-001\",\n    \"gateId\": \"GATE-01\",\n    \"direction\": \"IN\",\n    \"timestamp\": \"2026-06-19T09:00:00Z\"\n}"
+				},
+				"url": {
+					"raw": "http://{{host}}:{{port}}/access/check",
+					"protocol": "http",
+					"host": [
+						"{{host}}"
+					],
+					"port": "{{port}}",
+					"path": [
+						"access",
+						"check"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Access Check - Schema Validation Error",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"cardId\": \"INVALID-FORMAT\",\n    \"gateId\": \"GATE-01\",\n    \"direction\": \"IN\",\n    \"timestamp\": \"2026-06-19T09:00:00Z\"\n}"
+				},
+				"url": {
+					"raw": "http://{{host}}:{{port}}/access/check",
+					"protocol": "http",
+					"host": [
+						"{{host}}"
+					],
+					"port": "{{port}}",
+					"path": [
+						"access",
+						"check"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "host",
+			"value": "127.0.0.1",
+			"type": "string"
+		},
+		{
+			"key": "port",
+			"value": "8081",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "lab-token",
+			"type": "string"
+		}
+	]
+}

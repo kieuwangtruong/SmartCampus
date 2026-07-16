@@ -1,0 +1,27 @@
+{
+	"id": "a901fd5c-7d9a-41bf-bb21-12c8b9fb00e2",
+	"name": "Smart Campus - Local Dev Environment (De6)",
+	"values": [
+		{
+			"key": "host",
+			"value": "127.0.0.1",
+			"type": "secret",
+			"enabled": true
+		},
+		{
+			"key": "port",
+			"value": "8081",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "token",
+			"value": "lab-token",
+			"type": "secret",
+			"enabled": true
+		}
+	],
+	"_postman_variable_scope": "environment",
+	"_postman_exported_at": "2026-06-19T22:10:00Z",
+	"_postman_exported_using": "Postman/10.0.0"
+}

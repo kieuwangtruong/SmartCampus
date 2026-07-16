@@ -1,0 +1,196 @@
+version: "3.8"
+
+services:
+  # Database Service for Core Business
+  db-core:
+    image: postgres:15-alpine
+    container_name: sc-db-core
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: coredb
+    volumes:
+      - db-core-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - smart-campus-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # De1: IoT Ingestion Service
+  de1-iot:
+    build:
+      context: ./De1_IoT_Ingestion_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose
+      dockerfile: Dockerfile
+    container_name: sc-de1-iot
+    env_file:
+      - ./De1_IoT_Ingestion_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose/.env
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+    ports:
+      - "8001:8000"
+    networks:
+      - smart-campus-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # De2: Camera Stream Service
+  de2-camera:
+    build:
+      context: ./De2_Camera_Stream_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose
+      dockerfile: Dockerfile
+    container_name: sc-de2-camera
+    env_file:
+      - ./De2_Camera_Stream_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose/.env
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - AI_VISION_URL=http://de4-vision:9000/api/v1/detect
+    ports:
+      - "8002:8000"
+    networks:
+      - smart-campus-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      de4-vision:
+        condition: service_healthy
+
+  # De3: Access Gate Service
+  de3-gate:
+    build:
+      context: ./De3_Access_Gate/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose
+      dockerfile: Dockerfile
+    container_name: sc-de3-gate
+    env_file:
+      - ./De3_Access_Gate/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose/.env
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - CORE_BUSINESS_URL=http://de6-core:8000
+    ports:
+      - "8003:8000"
+    networks:
+      - smart-campus-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      de6-core:
+        condition: service_healthy
+
+  # De4: AI Vision Service
+  de4-vision:
+    build:
+      context: ./De4_AI_Vision_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose/src/ai_service
+      dockerfile: Dockerfile
+    container_name: sc-de4-vision
+    env_file:
+      - ./De4_AI_Vision_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose/.env
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=9000
+    ports:
+      - "9000:9000"
+    networks:
+      - smart-campus-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:9000/health', timeout=3)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # De5: Analytics Service
+  de5-analytics:
+    build:
+      context: ./De5_Analytics_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose
+      dockerfile: Dockerfile
+    container_name: sc-de5-analytics
+    env_file:
+      - ./De5_Analytics_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose/.env
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+    ports:
+      - "8005:8000"
+    networks:
+      - smart-campus-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # De6: Core Business Service
+  de6-core:
+    build:
+      context: ./De6_Core_Business_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose
+      dockerfile: Dockerfile
+    container_name: sc-de6-core
+    env_file:
+      - ./De6_Core_Business_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose/.env
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - DB_HOST=db-core
+      - DB_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=coredb
+      - VISION_SERVICE_URL=http://de4-vision:9000
+      - NOTIFICATION_SERVICE_URL=http://de7-notify:8000
+    ports:
+      - "8081:8000"
+    networks:
+      - smart-campus-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      db-core:
+        condition: service_healthy
+      de4-vision:
+        condition: service_healthy
+
+  # De7: Notification Service
+  de7-notify:
+    build:
+      context: ./De7_Notification_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose
+      dockerfile: Dockerfile
+    container_name: sc-de7-notify
+    env_file:
+      - ./De7_Notification_Service/fit4110-17-13-fit4110_lab5-FIT4110_lab05_docker_compose/.env
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+    ports:
+      - "8080:8000"
+    networks:
+      - smart-campus-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  smart-campus-net:
+    driver: bridge
+
+volumes:
+  db-core-data:
